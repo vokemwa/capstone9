@@ -1,0 +1,24 @@
+name: Secure AWS Core Deployment
+on:
+  push:
+    branches: [ main ]
+
+permissions:
+  id-token: write
+  contents: read
+
+jobs:
+  AWSDeploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v3
+
+      - name: Configure AWS Credentials via OIDC
+        uses: aws-actions/configure-aws-credentials@v2
+        with:
+          role-to-assume: arn:aws:iam::233053488393:role/GitHubActionsWorkflowRole
+          aws-region: eu-west-1 # Use appropriate region close to your target users
+
+      - name: Verify STS Identity Assumption
+        run: aws sts get-caller-identity
